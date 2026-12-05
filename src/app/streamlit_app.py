@@ -299,7 +299,14 @@ if source_kind == 'QTDB test':
         st.caption(f'Bản demo nhẹ: {len(clean)} cặp kiểm thử QTDB, mỗi cặp 3.600 mẫu. '
                    'Các chỉ số hiển thị thuộc mẫu đang chọn, không phải đánh giá toàn bộ tập test.')
     with st.sidebar:
-        index = st.number_input('Chỉ số mẫu test', 0, len(clean) - 1, value=0, step=1)
+        selected_record = st.selectbox('Bản ghi QTDB (sel)', sorted(np.unique(records).tolist()),
+                                       key='qtdb_record')
+        record_indices = np.flatnonzero(records == selected_record)
+        segment = st.selectbox('Đoạn ECG trong bản ghi (10 giây)',
+                               range(len(record_indices)),
+                               format_func=lambda i: f'Đoạn {i + 1} / {len(record_indices)}',
+                               key=f'qtdb_segment_{selected_record}')
+        index = int(record_indices[segment])
         noise_level = st.slider('Mức nhiễu q', 0.2, 2.0, float(np.clip(q[index], 0.2, 2.0)),
                                 0.1, format='%.1f')
         st.write(f'Bản ghi: **{records[index]}** · mức q gốc = **{float(q[index]):.2f}**')

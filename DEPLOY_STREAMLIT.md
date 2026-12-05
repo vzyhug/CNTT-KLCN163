@@ -7,8 +7,8 @@ Use these settings in the Streamlit deployment form:
 - Main file path: `src/app/streamlit_app.py`
 - Advanced settings / Python version: **3.11**
 
-The deployment branch contains the same 3600-point app, 32 representative held-out
-QTDB pairs (8 per noise-intensity bin), and the existing EMA inference checkpoint.
+The deployment branch contains the same 3600-point app, 112 representative held-out
+QTDB pairs (14 records, 8 segments per record, 2 per noise-intensity bin), and the existing EMA inference checkpoint.
 It uses ordinary Git files, without Git LFS, dataset reconstruction, training
 checkpoints or GPU packages. The full research repository remains on `main`.
 
