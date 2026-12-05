@@ -281,7 +281,7 @@ if not CHECKPOINT.is_file():
 with st.sidebar:
     st.header('Dữ liệu')
     source_kind = st.radio('Nguồn ECG', ['QTDB test', 'PTB-XL tải lên'])
-    seed = st.number_input('Seed mô phỏng', min_value=0, value=2024, step=1)
+    seed = 2024
     device_name = st.selectbox('Thiết bị', ['cuda', 'cpu'] if torch.cuda.is_available() else ['cpu'])
     gap = st.slider('Hiển thị mỗi k bước', 1, 50, 5)
     speed = st.slider('Thời gian mỗi khung (giây)', 0.1, 1.0, 0.3, 0.1)
