@@ -22,7 +22,9 @@ import torch
 
 from src.protocol3600 import FS, LENGTH, load_bundle, load_ema, metrics
 
-BUNDLE = ROOT / 'common_qtdb_mixed_bwem_ma_3600_ntype1.npz'
+FULL_BUNDLE = ROOT / 'common_qtdb_mixed_bwem_ma_3600_ntype1.npz'
+DEMO_BUNDLE = ROOT / 'data' / 'demo_qtdb_3600.npz'
+BUNDLE = FULL_BUNDLE if FULL_BUNDLE.is_file() else DEMO_BUNDLE
 CONFIG = ROOT / 'configs' / 'base.yaml'
 CHECKPOINT = ROOT / 'output' / 'fig05_mix7_3600' / 'fig05_u4_3600_ema.pth'
 PTBXL_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']
@@ -30,6 +32,13 @@ PTBXL_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V
 
 @st.cache_data(show_spinner='Đang đọc tập test...')
 def test_data(bundle_path: str):
+    if Path(bundle_path).name == DEMO_BUNDLE.name:
+        with np.load(bundle_path, allow_pickle=False) as bundle:
+            clean = np.asarray(bundle['clean_test'], dtype=np.float32)
+            noisy = np.asarray(bundle['noisy_test'], dtype=np.float32)
+            if int(bundle['sampling_rate']) != FS or clean.shape[1:] != (1, LENGTH) or clean.shape != noisy.shape:
+                raise ValueError('Demo data must contain paired 3600-point ECGs at 360 Hz.')
+            return clean, noisy, bundle['record_id_test'].astype(str), bundle['q_test'].copy()
     clean, noisy, records = load_bundle(bundle_path, ('test',))['test']
     with np.load(bundle_path, allow_pickle=False) as bundle:
         return clean, noisy, records, np.asarray(bundle['q_test'])
@@ -37,6 +46,8 @@ def test_data(bundle_path: str):
 
 @st.cache_resource(show_spinner='Đang nạp checkpoint EMA...')
 def denoiser(config_path: str, checkpoint_path: str, device_name: str):
+    if device_name == 'cpu':
+        torch.set_num_threads(2)
     return load_ema(config_path, checkpoint_path, device_name)
 
 
@@ -284,6 +295,9 @@ if source_kind == 'QTDB test':
         st.error('Không tìm thấy gói dữ liệu QTDB test.')
         st.stop()
     clean, noisy, records, q = test_data(str(BUNDLE))
+    if BUNDLE == DEMO_BUNDLE:
+        st.caption(f'Bản demo nhẹ: {len(clean)} cặp kiểm thử QTDB, mỗi cặp 3.600 mẫu. '
+                   'Các chỉ số hiển thị thuộc mẫu đang chọn, không phải đánh giá toàn bộ tập test.')
     with st.sidebar:
         index = st.number_input('Chỉ số mẫu test', 0, len(clean) - 1, value=0, step=1)
         noise_level = st.slider('Mức nhiễu q', 0.2, 2.0, float(np.clip(q[index], 0.2, 2.0)),

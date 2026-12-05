@@ -65,3 +65,8 @@ and attribution requirements. This repository does not grant new rights over the
 The main mixed-noise dataset is stored as 64 MiB LFS parts in `data_parts/`.
 Run `python tools/restore_data.py` once after `git lfs pull`; it validates every
 part and the final dataset SHA-256 before installing the original NPZ filename.
+
+## Streamlit Community Cloud
+
+Deploy branch `streamlit-demo`, entrypoint `src/app/streamlit_app.py`, Python 3.11.
+See [DEPLOY_STREAMLIT.md](DEPLOY_STREAMLIT.md) for settings and CPU dependencies.
